@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>РОК-ГРОБЫ: БАЗУКА И ПАПА</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101316;font-family:Impact,"Arial Black",sans-serif}canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.hud{position:fixed;inset:16px 16px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;color:#fff;text-shadow:3px 3px 0 #111;font-size:20px}.panel{background:rgba(15,17,17,.78);border:3px solid #d8c9a7;padding:8px 12px;border-radius:6px}.health{width:210px}.bar{height:14px;border:2px solid #fff;margin-top:5px;background:#3b3131}.fill{height:100%;width:100%;background:#e83d35}.counter{color:#ffd52d}.tagline{position:fixed;left:50%;bottom:20%;transform:translateX(-50%) rotate(-2deg);color:#fff;font-size:clamp(22px,4vw,48px);text-align:center;text-shadow:4px 4px 0 #b02a23;opacity:0;transition:.18s;pointer-events:none}.tagline.show{opacity:1}.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(12,13,12,.75);color:#fff;z-index:5}.card{text-align:center;border:5px solid #e3d4b2;background:#202321;padding:28px 38px;box-shadow:12px 12px 0 #a8392e}.card h1{margin:0 0 8px;color:#f0cf4b;font-size:clamp(38px,7vw,78px);line-height:.9;text-shadow:4px 4px 0 #9d2f26}.card p{font-family:sans-serif;font-weight:800}.card button{font:900 20px sans-serif;border:0;background:#e64a3c;color:#fff;padding:14px 26px;border:3px solid #fff;cursor:pointer}.hidden{display:none}.controls{position:fixed;inset:auto 16px 16px;display:flex;justify-content:space-between;pointer-events:none}.dpad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px}.dpad button,.shoot{pointer-events:auto;width:52px;height:52px;border:3px solid rgba(255,255,255,.8);border-radius:8px;background:rgba(20,22,21,.72);color:#fff;font-size:24px}.dpad button{touch-action:none}.shoot{width:82px;height:82px;border-radius:50%;align-self:flex-end;background:rgba(215,55,43,.78);font-size:13px}.controls{display:none}@media(pointer:coarse){.controls{display:flex}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud"><div class="panel health">ЖИЗНИ<div class="bar"><div id="hp" class="fill"></div></div></div><div class="panel">ГРОБЫ: <span id="score" class="counter">0</span>/12</div></div>
+<div id="tag" class="tagline">Рок-н-ролл, теряем контроль!</div>
+<div id="overlay" class="overlay"><div class="card"><h1>БОЙ ЗА<br>РОК-КЛАДБИЩЕ</h1><p>Стреляй в гробовые валуны. Спасайся от злого папы с ломом.</p><button id="start">НАЧАТЬ БЕСПРЕДЕЛ</button></div></div>
+<div class="controls"><div class="dpad"><i></i><button data-key="w">▲</button><i></i><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div><button id="touchShoot" class="shoot">БАБАХ!</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize;
+resize();
+let playing=false,keys={},mouse={x:W/2,y:H/2,down:false},score=0,hp=100,bullets=[],coffins=[],particles=[],time=0,shake=0,gameOver=false;
+const boy={x:W*.5,y:H*.55,r:18,angle:0,inv:0};const dad={x:W*.82,y:H*.5,r:25,speed:70,hit:0};
+function reset(){score=0;hp=100;bullets=[];coffins=[];particles=[];gameOver=false;boy.x=W*.5;boy.y=H*.55;dad.x=W*.82;dad.y=H*.5;document.getElementById('score').textContent='0';document.getElementById('hp').style.width='100%';spawnCoffins();playing=true;document.getElementById('overlay').classList.add('hidden')}
+function spawnCoffins(){coffins=[];for(let i=0;i<12;i++){let a=i/12*Math.PI*2,r=Math.min(W,H)*(.25+(.12*(i%3)));coffins.push({x:W/2+Math.cos(a)*r,y:H/2+Math.sin(a)*r*.65,r:22,alive:true,w:1})}}
+function fire(){if(!playing||gameOver)return;let angle=boy.angle;bullets.push({x:boy.x+Math.cos(angle)*28,y:boy.y+Math.sin(angle)*28,vx:Math.cos(angle)*520,vy:Math.sin(angle)*520,r:5,life:1.2});shake=3;tag()}
+function tag(){const e=document.getElementById('tag');e.classList.add('show');clearTimeout(tag.t);tag.t=setTimeout(()=>e.classList.remove('show'),700)}
+addEventListener('keydown',e=>{keys[e.key.toLower]=true;if(e.code==='Space'){e.prevent;fire()}});addEventListener('keyup',e=>keys[e.key.toLower]=false);c.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});c.addEventListener('mousedown',e=>{mouse.down=true;fire()});addEventListener('mouseup',()=>mouse.down=false);c.addEventListener('touchstart',e=>{e.preventDefault();let t=e.touches[0];mouse.x=t.clientX;mouse.y=t.clientY;fire()},{passive:false});c.addEventListener('touchmove',e=>{e.preventDefault();let t=e.touches[0];mouse.x=t.clientX;mouse.y=t.clientY},{passive:false});
+document.getElementById('start').onclick=reset;document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('touchstart',e=>{e.preventDefault();keys[k]=true},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();keys[k]=false},{passive:false})});document.getElementById('touchShoot').addEventListener('touchstart',e=>{e.preventDefault();fire()},{passive:false});
+function burst(px,py,n=14){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=Math.random()*180+40;particles.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:Math.random()*5+2,life:1,color:i%3?'#d9c7a2':'#8d2d27'})}}
+function finish(win){playing=false;gameOver=true;const o=document.getElementById('overlay'),card=o.querySelector('.card');card.innerHTML=win?'<h1>КЛАДБИЩЕ<br>СПАСЕНО</h1><p>Папа отлетел в кусты. Рок-н-ролл победил!</p><button onclick="location.reload()">ЕЩЁ РАЗ</button>':'<h1>ПАПА<br>НАШЁЛ</h1><p>Лом сильнее, чем рок-н-ролл.</p><button onclick="location.reload()">ПЕРЕЗАПУСК</button>';o.classList.remove('hidden')}
+function update(dt){if(!playing)return;time+=dt;let dx=(keys.d?1:0)-(keys.a?1:0),dy=(keys.s?1:0)-(keys.w?1:0),l=Math.hypot(dx,dy)||1;boy.x+=dx/l*210*dt;boy.y+=dy/l*210*dt;boy.x=Math.max(35,Math.min(W-35,boy.x));boy.y=Math.max(35,Math.min(H-35,boy.y));boy.angle=Math.atan2(mouse.y-boy.y,mouse.x-boy.x);
+let pdx=boy.x-dad.x,pdy=boy.y-dad.y,pl=Math.hypot(pdx,pdy)||1;if(pl>40){dad.x+=pdx/pl*dad.speed*dt;dad.y+=pdy/pl*dad.speed*dt}else if(boy.inv<=0){hp-=20;boy.inv=1.1;shake=12;burst(boy.x,boy.y,18);tag()};if(boy.inv>0)boy.inv-=dt;
+for(let b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt}bullets=bullets.filter(b=>b.life>0&&b.x>-20&&b.x<W+20&&b.y>-20&&b.y<H+20);
+for(let b of bullets)for(let k of coffins)if(k.alive&&Math.hypot(b.x-k.x,b.y-k.y)<k.r){k.alive=false;b.life=0;score++;document.getElementById('score').textContent=score;burst(k.x,k.y,24);shake=7;if(score===12)finish(true)}bullets=bullets.filter(b=>b.life>0);
+let dxp=boy.x-dad.x,dyp=boy.y-dad.y;if(Math.hypot(dxp,dyp)<boy.r+dad.r&&boy.inv<=0){hp-=20;boy.inv=1.2;dad.x-=dxp*.15;dad.y-=dyp*.15}if(hp<=0)finish(false);document.getElementById('hp').style.width=Math.max(0,hp)+'%';for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=180*dt;p.life-=dt}particles=particles.filter(p=>p.life>0)}
+function draw(){x.save();if(shake>0){x.translate((Math.random-.5)*shake,(Math.random-.5)*shake);shake*=.88;if(shake<.4)shake=0}let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#a9b09d');g.addColorStop(1,'#4d5849');x.fillStyle=g;x.fillRect(-20,-20,W+40,H+40);
+// cemetery ground
+x.fillStyle='#68705d';for(let i=0;i<25;i++){x.fillRect((i*137)%W,(i*83)%H,2,26)}x.fillStyle='#26342d';for(let i=0;i<14;i++){let px=(i*193+70)%W,py=(i*119+50)%H;x.beginPath();x.arc(px,py,32,Math.PI,0);x.fillRect(px-32,py,64,42);x.fill()}
+// fence
+x.fillStyle='#30271f';x.fillRect(0,H*.18,W,8);x.fillRect(0,H*.72,W,8);for(let i=0;i<W;i+=55){x.fillRect(i,H*.18-18,7,26);x.fillRect(i,H*.72-18,7,26)}
+// coffins
+for(let k of coffins)if(k.alive){x.save();x.translate(k.x,k.y);x.fillStyle='#171818';x.fillRect(-24,-31,48,62);x.fillStyle='#6b3d24';x.beginPath();x.moveTo(-22,-28);x.lineTo(22,-28);x.lineTo(17,26);x.lineTo(-17,26);x.closePath();x.fill();x.strokeStyle='#2a1b14';x.lineWidth=4;x.stroke();x.fillStyle='#c3a74d';x.fillRect(-4,-20,8,38);x.fillRect(-13,-10,26,7);x.restore()}
+// dad
+x.save();x.translate(dad.x,dad.y);x.rotate(Math.atan2(boy.y-dad.y,boy.x-dad.x));x.fillStyle='#3e2b27';x.fillRect(-16,-22,32,44);x.fillStyle='#d1a17c';x.beginPath();x.arc(0,-24,12,0,7);x.fill();x.fillStyle='#222';x.fillRect(-12,-30,24,5);x.fillStyle='#b6b1a5';x.fillRect(18,-4,42,5);x.fillStyle='#60442e';x.fillRect(55,-7,8,12);x.fillStyle='#111';x.fillRect(-12,22,10,18);x.fillRect(4,22,10,18);x.restore();
+// boy
+x.save();x.translate(boy.x,boy.y);x.rotate(boy.angle);if(boy.inv>0&&Math.floor(boy.inv*10)%2)x.globalAlpha=.35;x.fillStyle='#4974a1';x.fillRect(-13,-15,26,30);x.fillStyle='#d79d72';x.beginPath();x.arc(0,-20,12,0,7);x.fill();x.fillStyle='#b33b28';x.beginPath();x.moveTo(-12,-28);x.lineTo(12,-28);x.lineTo(7,-36);x.lineTo(-8,-34);x.fill();x.fillStyle='#303536';x.fillRect(12,-7,38,14);x.fillStyle='#111';x.fillRect(47,-10,12,20);x.fillStyle='#d9c7a2';x.fillRect(-10,15,8,18);x.fillRect(3,15,8,18);x.restore();
+// bullets
+for(let b of bullets){x.fillStyle='#ffe178';x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();x.fillStyle='#ef5c42';x.beginPath();x.arc(b.x,b.y,b.r*.55,0,7);x.fill()}for(let p of particles){x.globalAlpha=Math.max(0,p.life);x.fillStyle=p.color;x.fillRect(p.x,p.y,p.r,p.r)}x.globalAlpha=1;x.restore();requestAnimationFrame(loop)}
+let last=performance.now();function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw()}spawnCoffins();requestAnimationFrame(loop);
+</script>
+</body></html>
