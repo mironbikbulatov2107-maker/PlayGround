@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07100f" />
+  <title>NEON FRONT — Арена будущего</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="app">
+    <canvas id="game" aria-label="Игровая арена"></canvas>
+    <div class="scanlines"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Neon Front">
+        <span class="brand-mark"><i></i><i></i><i></i></span>
+        <span>NEON<span class="brand-light">FRONT</span><small>TACTICAL COMBAT SIMULATOR</small></span>
+      </a>
+      <div class="top-status"><span class="live-dot"></span> СИМУЛЯЦИЯ ГОТОВА <b>v.04.27</b></div>
+      <button class="icon-btn sound-btn" id="soundToggle" aria-label="Звук">♫ <span>ЗВУК</span></button>
+    </header>
+
+    <section class="screen menu-screen" id="menuScreen">
+      <div class="menu-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> ТВОЯ АРЕНА. ТВОИ ПРАВИЛА.</div>
+        <h1>БУДУЩЕЕ<br><em>НЕ ЖДЁТ.</em></h1>
+        <p class="hero-desc">Войди в бой. Выбери оружие и докажи,<br>что именно ты — последний рубеж.</p>
+        <div class="quick-stats">
+          <div><strong>03</strong><span>АРЕНЫ</span></div><i></i><div><strong>10</strong><span>БОЙЦОВ</span></div><i></i><div><strong>10</strong><span>ВИДОВ ОРУЖИЯ</span></div>
+        </div>
+      </div>
+      <div class="setup-panel">
+        <div class="panel-heading"><div><span class="section-index">01 / НАСТРОЙКА</span><h2>ПОДГОТОВЬСЯ К БОЮ</h2></div><span class="panel-signal">● READY</span></div>
+        <div class="setup-tabs" role="tablist" aria-label="Режим игры">
+          <button class="mode-tab active" data-mode="frontline"><span class="mode-symbol">◈</span><span><b>ЛИНИЯ ФРОНТА</b><small>КОМАНДНЫЙ БОЙ · ДО 50 ФРАГОВ</small></span></button>
+          <button class="mode-tab" data-mode="control"><span class="mode-symbol">⌖</span><span><b>ЗАХВАТ ТОЧЕК</b><small>КОНТРОЛЬ ЗОН · ДО 100 ОЧКОВ</small></span></button>
+          <button class="mode-tab" data-mode="ffa"><span class="mode-symbol">△</span><span><b>КАЖДЫЙ САМ ЗА СЕБЯ</b><small>3 ВОЗРОЖДЕНИЯ · БОЛЬШАЯ АРЕНА</small></span></button>
+        </div>
+        <div class="select-row">
+          <label><span class="field-label">АРЕНА</span><select id="mapSelect"><option value="ruins">РАЗРУШЕННЫЙ ГОРОД</option><option value="station">КОСМИЧЕСКАЯ СТАНЦИЯ</option><option value="future">ГОРОД БУДУЩЕГО</option></select></label>
+          <label><span class="field-label">ОСНОВНОЕ ОРУЖИЕ</span><select id="primarySelect"></select></label>
+        </div>
+        <div class="select-row second-row">
+          <label><span class="field-label">ЗАПАСНОЕ ОРУЖИЕ</span><select id="secondarySelect"></select></label>
+          <div class="loadout-chip"><span class="chip-icon">⌁</span><span><b id="loadoutName">Универсальный боец</b><small id="loadoutMeta">ГОТОВ К ВЫЛЕТУ</small></span></div>
+        </div>
+        <button class="deploy-btn" id="deployBtn"><span>ВСТУПИТЬ В БОЙ</span><b>→</b></button>
+        <div class="panel-footer"><span>⌨ WASD ДВИЖЕНИЕ</span><span>🖱 МЫШЬ ПРИЦЕЛ</span><span>SPACE ПРЫЖОК</span></div>
+      </div>
+      <div class="menu-bottom"><span>© 2087 NEON FRONT DEFENSE NETWORK</span><span>ПРОТОКОЛ БОЯ <b>АКТИВЕН</b></span></div>
+    </section>
+
+    <section class="screen game-screen hidden" id="gameScreen">
+      <div class="game-topline"><div class="match-badge"><span class="live-dot"></span><span id="matchMode">ЛИНИЯ ФРОНТА</span><i></i><span id="matchMap">РАЗРУШЕННЫЙ ГОРОД</span></div><div class="match-score" id="scoreboard"></div><button class="pause-btn" id="pauseBtn">Ⅱ <span>ПАУЗА</span></button></div>
+      <div class="center-message" id="centerMessage"></div>
+      <div class="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+      <div class="hit-marker" id="hitMarker">×</div>
+      <div class="damage-vignette" id="damageVignette"></div>
+      <div class="game-hud">
+        <div class="hud-left"><div class="health-emblem">+</div><div class="health-copy"><div class="hud-label">ЗДОРОВЬЕ <b id="healthNum">100</b></div><div class="health-track"><i id="healthBar"></i></div><div class="hud-sub" id="regenText">БОЕВАЯ ГОТОВНОСТЬ</div></div></div>
+        <div class="hud-center"><div class="objective-title" id="objectiveTitle">ЦЕЛЬ: 50 УБИЙСТВ</div><div class="objective-sub" id="objectiveSub">КОМАНДНАЯ ЛИНИЯ ФРОНТА</div></div>
+        <div class="hud-right"><div class="ammo-count"><strong id="ammoNow">17</strong><span>/ <b id="ammoMax">17</b></span></div><div class="weapon-copy"><b id="weaponName">БЛАСТЕРНЫЙ ПИСТОЛЕТ</b><small id="weaponType">ЭНЕРГЕТИЧЕСКИЙ · ОДИНОЧНЫЙ</small></div><div class="weapon-icon" id="weaponIcon">⌁</div></div>
+      </div>
+      <div class="game-hint"><span>WASD</span> ДВИЖЕНИЕ <span>SHIFT</span> БЕГ <span>ЛКМ</span> ОГОНЬ <span>R</span> ПЕРЕЗАРЯДКА <span>Q</span> СМЕНА</div>
+      <div class="touch-controls" id="touchControls"><div class="touch-stick" id="touchStick">✥</div><button id="touchFire">ОГОНЬ</button><button id="touchJump">↑</button></div>
+    </section>
+
+    <section class="pause-overlay hidden" id="pauseOverlay"><div class="pause-card"><span class="section-index">СВЯЗЬ ПРИОСТАНОВЛЕНА</span><h2 id="pauseTitle">ПЕРЕДЫШКА?</h2><p id="pauseText">Арена подождёт.</p><button class="deploy-btn" id="resumeBtn"><span>ПРОДОЛЖИТЬ</span><b>→</b></button><button class="back-btn" id="menuBtn">ВЕРНУТЬСЯ В ШТАБ</button></div></section>
+      <div class="toast" id="toast"></div>
+    </main>
+  <script src="app.js"></script>
+</body>
+</html>
